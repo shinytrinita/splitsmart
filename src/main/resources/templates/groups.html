@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Groups | SplitSmart</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .groups {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .group-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h2, h3 {
+            color: #166534;
+        }
+
+        .type {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            font-size: 16px;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <span>SplitSmart</span>
+        <a href="/dashboard">Back to Dashboard</a>
+    </nav>
+
+    <main>
+
+        <h1>Manage Groups</h1>
+
+        <p class="success"
+           th:if="${message}"
+           th:text="${message}"></p>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}"></p>
+
+        <section class="panel">
+
+            <h2>Create New Group</h2>
+
+            <form action="/groups/create" method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <label>Group Name</label>
+                <input name="name" maxlength="100"
+                       placeholder="Eg. Goa Trip" required>
+
+                <label>Description</label>
+                <textarea name="description"
+                          maxlength="255"
+                          placeholder="What is this group for?"></textarea>
+
+                <label>Group Type</label>
+
+                <select name="type">
+                    <option th:each="type : ${types}"
+                            th:value="${type}"
+                            th:text="${type}">
+                    </option>
+                </select>
+
+                <button type="submit">Create Group</button>
+
+            </form>
+
+        </section>
+
+        <h2>My Groups</h2>
+
+        <p th:if="${#lists.isEmpty(groups)}">
+            You haven't joined any groups yet.
+        </p>
+
+        <div class="groups">
+
+            <div class="group-card"
+                 th:each="group : ${groups}">
+
+                <span class="type"
+                      th:text="${group.groupType}"></span>
+
+                <h3 th:text="${group.groupName}"></h3>
+
+                <p th:text="${group.description}"></p>
+
+                <a class="btn"
+                   th:href="@{/groups/{id}(id=${group.groupId})}">
+                    View Group
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

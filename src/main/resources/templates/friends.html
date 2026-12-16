@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Friends | SplitSmart</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h2 {
+            color: #166534;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            width: auto;
+            margin: 0;
+        }
+
+        .person {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+            gap: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .reject {
+            background: #dc2626;
+        }
+
+        .reject:hover {
+            background: #b91c1c;
+        }
+
+        .success {
+            color: #166534;
+            background: #dcfce7;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .empty {
+            color: #64748b;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <span>SplitSmart</span>
+        <a href="/dashboard">Back to Dashboard</a>
+    </nav>
+
+    <main class="container">
+
+        <h1>Manage Friends</h1>
+
+        <p class="success"
+           th:if="${message}"
+           th:text="${message}"></p>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}"></p>
+
+        <section class="panel">
+
+            <h2>Find Friends</h2>
+
+            <form class="search-form"
+                  action="/friends" method="get">
+
+                <input type="text" name="search"
+                       placeholder="Enter email or phone number"
+                       required>
+
+                <button type="submit">Search</button>
+
+            </form>
+
+            <div class="person" th:if="${resultName}">
+
+                <div>
+                    <strong th:text="${resultName}"></strong>
+                    <p th:text="${resultEmail}"></p>
+                </div>
+
+                <form action="/friends/send" method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                    <input type="hidden" name="email"
+                           th:value="${resultEmail}">
+
+                    <button type="submit">Add Friend</button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Incoming Requests</h2>
+
+            <p class="empty" th:if="${#lists.isEmpty(incoming)}">
+                No incoming friend requests.
+            </p>
+
+            <div class="person"
+                 th:each="request : ${incoming}">
+
+                <strong th:text="${request.name}"></strong>
+
+                <form class="actions"
+                      action="/friends/respond" method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                    <input type="hidden" name="id"
+                           th:value="${request.id}">
+
+                    <button type="submit"
+                            name="action" value="accept">
+                        Accept
+                    </button>
+
+                    <button class="reject" type="submit"
+                            name="action" value="reject">
+                        Reject
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Outgoing Requests</h2>
+
+            <p class="empty" th:if="${#lists.isEmpty(outgoing)}">
+                No outgoing friend requests.
+            </p>
+
+            <div class="person"
+                 th:each="request : ${outgoing}">
+
+                <strong th:text="${request.name}"></strong>
+
+                <span th:text="${request.status}"></span>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>
+                My Friends
+                (<span th:text="${#lists.size(friends)}">0</span>)
+            </h2>
+
+            <p class="empty" th:if="${#lists.isEmpty(friends)}">
+                You haven't added any friends yet.
+            </p>
+
+            <div class="person"
+                 th:each="friend : ${friends}">
+
+                <div>
+                    <strong th:text="${friend.name}"></strong>
+                    <p th:text="${friend.email}"></p>
+                </div>
+
+                <span style="color:#166534;">Connected</span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

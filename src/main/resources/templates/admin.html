@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | SplitSmart</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .card h2 {
+            color: #166534;
+            font-size: 30px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #166534;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f0fdf4;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            font-size: 16px;
+        }
+
+        .role {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <nav>
+        <span>SplitSmart Admin</span>
+        <a href="/dashboard">Back to Dashboard</a>
+    </nav>
+
+    <main class="container">
+
+        <h1>Admin Dashboard</h1>
+
+        <p>
+            Welcome,
+            <strong th:text="${name}">Admin</strong>
+        </p>
+
+        <div class="stats">
+
+            <div class="card">
+                <p>Registered Users</p>
+                <h2 th:text="${stats.users}">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Groups</p>
+                <h2 th:text="${stats.groups}">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Expenses</p>
+                <h2 th:text="${stats.expenses}">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Settlements</p>
+                <h2 th:text="${stats.settlements}">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Expense Value</p>
+                <h2>
+                    ₹<span th:text="${stats.amount}">0</span>
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+
+            <h2>Registered Users</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="user : ${users}">
+
+                        <td th:text="${user.name}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td th:text="${user.phone}"></td>
+
+                        <td>
+                            <span class="role"
+                                  th:text="${user.role}">
+                            </span>
+                        </td>
+
+                        <td th:text="${user.joined}"></td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

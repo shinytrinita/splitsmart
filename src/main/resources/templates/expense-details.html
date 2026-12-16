@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Expense Details | SplitSmart</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        main {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .person {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        h2 {
+            color: #166534;
+        }
+
+        .amount {
+            color: #166534;
+            font-size: 35px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/expenses">SplitSmart | Expenses</a>
+    </nav>
+
+    <main>
+
+        <section class="panel">
+
+            <h1 th:text="${expense.description}"></h1>
+
+            <p class="amount">
+                ₹<span th:text="${expense.totalAmount}"></span>
+            </p>
+
+            <p>
+                Category:
+                <strong th:text="${expense.category}"></strong>
+            </p>
+
+            <p>
+                Split Method:
+                <strong th:text="${expense.splitType}"></strong>
+            </p>
+
+            <p>
+                Date:
+                <strong th:text="${expense.expenseDate}"></strong>
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Paid By</h2>
+
+            <div class="person"
+                 th:each="payer : ${payers}">
+
+                <strong th:text="${payer.name}"></strong>
+
+                <span>
+                    ₹<span th:text="${payer.amount}"></span>
+                </span>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Expense Shares</h2>
+
+            <div class="person"
+                 th:each="split : ${splits}">
+
+                <strong th:text="${split.name}"></strong>
+
+                <span>
+                    ₹<span th:text="${split.amount}"></span>
+                </span>
+
+            </div>
+
+        </section>
+
+        <a class="btn" th:if="${canEdit}" th:href="@{/expenses/{id}/edit(id=${expense.expenseId})}">Edit Expense</a>
+        <a class="btn" href="/expenses">
+            Back to Expenses
+        </a>
+
+    </main>
+
+</body>
+</html>

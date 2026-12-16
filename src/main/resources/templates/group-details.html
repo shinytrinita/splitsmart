@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Group Details | SplitSmart</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h2 {
+            color: #166534;
+        }
+
+        .member {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .danger {
+            background: #dc2626;
+        }
+
+        .danger:hover {
+            background: #b91c1c;
+        }
+
+        .member button {
+            width: auto;
+            margin: 0;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <span>SplitSmart</span>
+        <a href="/groups">Back to Groups</a>
+    </nav>
+
+    <main>
+
+        <h1 th:text="${group.groupName}"></h1>
+
+        <p style="text-align:center;"
+           th:text="${group.description}"></p>
+
+        <p class="success"
+           th:if="${message}"
+           th:text="${message}"></p>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}"></p>
+
+        <section class="panel">
+
+            <h2>Group Information</h2>
+
+            <p>
+                Type:
+                <strong th:text="${group.groupType}"></strong>
+            </p>
+
+            <p>
+                Total Members:
+                <strong th:text="${#lists.size(members)}"></strong>
+            </p>
+
+            <p>
+                Your Role:
+                <strong th:text="${isAdmin ? 'Admin' : 'Member'}">
+                </strong>
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Group Members</h2>
+
+            <div class="member"
+                 th:each="member : ${members}">
+
+                <div>
+                    <strong th:text="${member.name}"></strong>
+                    <p th:text="${member.role}"></p>
+                </div>
+
+                <form th:if="${isAdmin and member.role == 'MEMBER'}"
+                      th:action="@{/groups/{id}/manage(id=${group.groupId})}"
+                      method="post"
+                      onsubmit="return confirm('Remove this member?')"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                    <input type="hidden"
+                           name="action" value="remove">
+
+                    <input type="hidden"
+                           name="memberId"
+                           th:value="${member.id}">
+
+                    <button class="danger" type="submit">
+                        Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <section class="panel" th:if="${isAdmin}">
+
+            <h2>Add Group Member</h2>
+
+            <form th:action="@{/groups/{id}/manage(id=${group.groupId})}"
+                  method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <input type="hidden"
+                       name="action" value="add">
+
+                <label>Select Friend</label>
+
+                <select name="email" required>
+
+                    <option value="">Choose a friend</option>
+
+                    <option th:each="friend : ${friends}"
+                            th:value="${friend.email}"
+                            th:text="${friend.name}">
+                    </option>
+
+                </select>
+
+                <button type="submit">Add Member</button>
+
+            </form>
+
+        </section>
+
+        <section class="panel" th:if="${isAdmin}">
+
+            <h2>Edit Group</h2>
+
+            <form th:action="@{/groups/{id}/manage(id=${group.groupId})}"
+                  method="post"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <input type="hidden"
+                       name="action" value="edit">
+
+                <label>Group Name</label>
+
+                <input name="name"
+                       maxlength="100"
+                       th:value="${group.groupName}" required>
+
+                <label>Description</label>
+
+                <textarea name="description"
+                          maxlength="255"
+                          th:text="${group.description}"></textarea>
+
+                <label>Group Type</label>
+
+                <select name="type">
+
+                    <option th:each="type : ${types}"
+                            th:value="${type}"
+                            th:text="${type}"
+                            th:selected="${type == group.groupType}">
+                    </option>
+
+                </select>
+
+                <button type="submit">Save Changes</button>
+
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Group Actions</h2>
+
+            <form th:if="${isAdmin}"
+                  th:action="@{/groups/{id}/manage(id=${group.groupId})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this group permanently?')"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <input type="hidden"
+                       name="action" value="delete">
+
+                <button class="danger" type="submit">
+                    Delete Group
+                </button>
+
+            </form>
+
+            <form th:unless="${isAdmin}"
+                  th:action="@{/groups/{id}/manage(id=${group.groupId})}"
+                  method="post"
+                  onsubmit="return confirm('Leave this group?')"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <input type="hidden"
+                       name="action" value="leave">
+
+                <button class="danger" type="submit">
+                    Leave Group
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | SplitSmart</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .profile {
+            max-width: 550px;
+            margin: 50px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #00000015;
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            background: #166534;
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 35px;
+            margin: auto;
+        }
+
+        .detail {
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail span {
+            color: #64748b;
+        }
+
+        .detail p {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/dashboard">SplitSmart</a>
+    </nav>
+
+    <div class="profile">
+
+        <div class="avatar"
+             th:text="${#strings.substring(name,0,1)}">
+            T
+        </div>
+
+        <h1 th:text="${name}">Test User</h1>
+
+        <p class="subtitle" th:text="${role}">User</p>
+
+        <div class="detail">
+            <span>Full Name</span>
+            <p th:text="${name}"></p>
+        </div>
+
+        <div class="detail">
+            <span>Email Address</span>
+            <p th:text="${email}"></p>
+        </div>
+
+        <div class="detail">
+            <span>Phone Number</span>
+            <p th:text="${phone}"></p>
+        </div>
+
+        <div class="detail">
+            <span>Account Role</span>
+            <p th:text="${role}"></p>
+        </div>
+
+        <div class="detail">
+            <span>Member Since</span>
+            <p th:text="${joined}"></p>
+        </div>
+
+        <br>
+
+        <a class="btn" href="/dashboard">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

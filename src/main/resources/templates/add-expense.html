@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Expense | SplitSmart</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        main {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .person input[type="checkbox"] {
+            width: auto;
+        }
+
+        .person input[type="number"] {
+            width: 130px;
+            margin-left: auto;
+        }
+
+        h2 {
+            color: #166534;
+            margin-top: 30px;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/expenses">SplitSmart | Expenses</a>
+    </nav>
+
+    <main>
+
+        <h1>Add Expense</h1>
+
+        <div class="panel">
+
+            <form action="/expenses/add" method="post"
+                  id="expenseForm"><input type="hidden" name="_csrf" th:value="${csrfToken}">
+
+                <input type="hidden" name="groupId"
+                       th:value="${groupId}">
+
+                <label>Description</label>
+
+                <input name="description"
+                       placeholder="Eg. Restaurant Dinner"
+                       maxlength="255" required>
+
+                <label>Total Amount (₹)</label>
+
+                <input type="number" name="total"
+                       id="total" min="0.01"
+                       step="0.01" required>
+
+                <label>Category</label>
+
+                <select name="category">
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category}"
+                            th:text="${category}">
+                    </option>
+
+                </select>
+
+                <label>Expense Date</label>
+
+                <input type="date" name="date"
+                       th:value="${today}"
+                       th:max="${today}" required>
+
+                <h2>Who Paid?</h2>
+
+                <p class="hint">
+                    Select one or multiple payers.
+                </p>
+
+                <div class="person"
+                     th:each="person : ${people}">
+
+                    <input type="checkbox"
+                           class="payer"
+                           name="payers"
+                           th:value="${person.userId}"
+                           onchange="updateFields()">
+
+                    <span th:text="${person.name}"></span>
+
+                    <input type="number"
+                           class="paid-value"
+                           th:name="${'paid_' + person.userId}"
+                           placeholder="Amount"
+                           min="0.01" step="0.01"
+                           hidden disabled>
+
+                </div>
+
+                <h2>Split Between</h2>
+
+                <label>Split Method</label>
+
+                <select name="splitType"
+                        id="splitType"
+                        onchange="updateFields()">
+
+                    <option th:each="type : ${splitTypes}"
+                            th:value="${type}"
+                            th:text="${type}">
+                    </option>
+
+                </select>
+
+                <p class="hint" id="splitHint">
+                    Amount will be divided equally.
+                </p>
+
+                <div class="person"
+                     th:each="person : ${people}">
+
+                    <input type="checkbox"
+                           class="participant"
+                           name="participants"
+                           th:value="${person.userId}"
+                           onchange="updateFields()"
+                           checked>
+
+                    <span th:text="${person.name}"></span>
+
+                    <input type="number"
+                           class="split-value"
+                           th:name="${'split_' + person.userId}"
+                           min="0" step="0.01"
+                           hidden disabled>
+
+                </div>
+
+                <p class="error" id="error"></p>
+
+                <button type="submit">Save Expense</button>
+
+            </form>
+
+            <p class="bottom-text">
+                <a href="/expenses">Cancel</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        function updateFields() {
+
+            const payerCount =
+                document.querySelectorAll(".payer:checked").length;
+
+            document.querySelectorAll(".payer").forEach(payer => {
+
+                const field = payer.parentElement
+                    .querySelector(".paid-value");
+
+                const show = payer.checked && payerCount > 1;
+
+                field.hidden = !show;
+                field.disabled = !show;
+                field.required = show;
+            });
+
+            const type =
+                document.getElementById("splitType").value;
+
+            const hints = {
+                EQUAL: "Amount will be divided equally.",
+                EXACT: "Enter each person's exact amount.",
+                PERCENTAGE: "Percentages must add up to 100.",
+                SHARES: "Enter positive whole-number shares."
+            };
+
+            document.getElementById("splitHint").textContent =
+                hints[type];
+
+            document.querySelectorAll(".participant")
+                .forEach(person => {
+
+                    const field = person.parentElement
+                        .querySelector(".split-value");
+
+                    const show =
+                        person.checked && type !== "EQUAL";
+
+                    field.hidden = !show;
+                    field.disabled = !show;
+                    field.required = show;
+
+                    field.placeholder =
+                        type === "PERCENTAGE" ? "%" :
+                        type === "SHARES" ? "Shares" : "Amount";
+
+                    field.step =
+                        type === "SHARES" ? "1" : "0.01";
+
+                    field.min =
+                        type === "SHARES" ? "1" : "0";
+                });
+        }
+
+        document.getElementById("expenseForm")
+            .addEventListener("submit", function(event) {
+
+                const payers =
+                    document.querySelectorAll(".payer:checked");
+
+                const participants =
+                    document.querySelectorAll(".participant:checked");
+
+                if (payers.length === 0 ||
+                    participants.length === 0) {
+
+                    event.preventDefault();
+
+                    document.getElementById("error").textContent =
+                        "Select at least one payer and participant.";
+                }
+            });
+
+        updateFields();
+
+    </script>
+
+</body>
+</html>
